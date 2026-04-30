@@ -1,0 +1,72 @@
+<div class="admin-orders">
+  <div class="page-header">
+    <h2>Gestion des commandes</h2>
+    <span class="total-badge">{{ orders.length }} commandes</span>
+  </div>
+
+  <div class="table-card">
+    <div *ngIf="loading" class="loading-row">Chargement...</div>
+
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>#ID</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders" (click)="selected = order" class="clickable">
+          <td class="id-cell">#{{ order.id }}</td>
+          <td>{{ order.user?.name || 'Utilisateur #' + order.user_id }}</td>
+          <td class="price">{{ order.total_amount | currency:'EUR' }}</td>
+          <td class="date">{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <span class="status-badge" [class]="getStatusClass(order.status)">
+              {{ statusLabels[order.status] }}
+            </span>
+          </td>
+          <td class="actions" (click)="$event.stopPropagation()">
+            <select [value]="order.status" (change)="updateStatus(order, $any($event.target).value)">
+              <option *ngFor="let s of statuses" [value]="s">{{ statusLabels[s] }}</option>
+            </select>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Panneau détail commande -->
+<div class="detail-overlay" *ngIf="selected" (click)="selected = null">
+  <div class="detail-panel" (click)="$event.stopPropagation()">
+    <div class="panel-header">
+      <h3>Commande #{{ selected.id }}</h3>
+      <button (click)="selected = null">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="info-grid">
+        <div><label>Statut</label>
+          <span class="status-badge" [class]="getStatusClass(selected.status)">
+            {{ statusLabels[selected.status] }}
+          </span>
+        </div>
+        <div><label>Total</label><strong>{{ selected.total_amount | currency:'EUR' }}</strong></div>
+        <div class="full-width"><label>Adresse</label><p>{{ selected.shipping_address }}</p></div>
+      </div>
+
+      <h4>Articles commandés</h4>
+      <div class="order-items">
+        <div class="order-item" *ngFor="let item of selected.items">
+          <span class="item-name">{{ item.product?.name || 'Produit #' + item.product_id }}</span>
+          <span class="item-qty">x{{ item.quantity }}</span>
+          <span class="item-price">{{ (item.unit_price * item.quantity) | currency:'EUR' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

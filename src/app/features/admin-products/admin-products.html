@@ -1,0 +1,101 @@
+<div class="admin-products">
+  <div class="page-header">
+    <h2>Gestion des produits</h2>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nouveau produit</button>
+  </div>
+
+  <div class="table-card">
+    <div *ngIf="loading" class="loading-row">Chargement...</div>
+
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Stock</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products">
+          <td class="product-cell">
+            <img [src]="p.main_image?.url || 'assets/placeholder.png'" [alt]="p.name" />
+            <span>{{ p.name }}</span>
+          </td>
+          <td>{{ p.category?.name || '—' }}</td>
+          <td class="price">{{ p.price | currency:'EUR' }}</td>
+          <td [class.low-stock]="p.stock < 5">{{ p.stock }}</td>
+          <td>
+            <span class="status-badge" [class.active]="p.is_active" [class.inactive]="!p.is_active">
+              {{ p.is_active ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn-icon edit"   (click)="openEdit(p)">Modifier</button>
+            <button class="btn-icon delete" (click)="delete(p.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="showModal = false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editingId ? 'Modifier le produit' : 'Nouveau produit' }}</h3>
+      <button class="close" (click)="showModal = false">✕</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-form">
+      <div class="form-row">
+        <label>Nom du produit</label>
+        <input formControlName="name" placeholder="Ex: T-shirt Premium" />
+      </div>
+
+      <div class="form-row">
+        <label>Catégorie</label>
+        <select formControlName="category_id">
+          <option [value]="null" disabled>Sélectionner une catégorie</option>
+          <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Description</label>
+        <textarea formControlName="description" placeholder="Description du produit..."></textarea>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>Prix (€)</label>
+          <input formControlName="price" type="number" min="0" step="0.01" />
+        </div>
+        <div class="form-row">
+          <label>Stock</label>
+          <input formControlName="stock" type="number" min="0" />
+        </div>
+      </div>
+
+      <div class="form-row toggle-row">
+        <label>Produit actif</label>
+        <label class="toggle">
+          <input formControlName="is_active" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="showModal = false">Annuler</button>
+        <button type="submit"  class="btn btn-primary" [disabled]="form.invalid || saving">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
